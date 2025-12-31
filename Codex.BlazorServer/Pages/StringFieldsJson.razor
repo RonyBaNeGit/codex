@@ -1,0 +1,130 @@
+﻿@page "/json-string-fields"
+@using CPM.Codex.BlazorServer.Servicios
+@using CPM.Codex.Dominio.Modelos.Features.StringFields
+@using CPM.Codex.Aplicacion.ServiciosOrquestacion
+@inject IOrquestadorStringFieldsJson Orquestador
+@inject IClipboardService Clipboard
+
+<RadzenCard class="panel">
+    <div class="panel-header">
+        <div>
+            <div class="panel-title">JSON String Fields</div>
+            <div class="panel-subtitle">Convierte un listado (1 por línea) a JSON con valores string vacíos.</div>
+        </div>
+        <div class="panel-actions">
+            <RadzenButton Text="Limpiar" ButtonStyle="ButtonStyle.Light" Click="Clear" />
+        </div>
+    </div>
+
+    <div class="panel-toolbar">
+        <div class="toolbar-item">
+            <RadzenCheckBox @bind-Value="Pretty" TValue="bool" />
+            <span class="lbl-inline">JSON con sangría</span>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <RadzenButton Text="Copiar resultado"
+                      Disabled="@string.IsNullOrWhiteSpace(Output)"
+                      Click="Copy"
+                      class="btn-accent"
+                      Icon="content_copy" />
+
+        <RadzenButton Text="Generar JSON"
+                      Click="Generate"
+                      class="btn-accent"
+                      Icon="play_arrow" />
+    </div>
+
+    @if (IsBusy)
+    {
+        <Loading />
+    }
+    else
+    {
+        <div class="grid-2">
+            <div class="col">
+                <div class="col-header">
+                    <span class="col-title">Campos (1 por línea)</span>
+                    <span class="col-hint">Ej: Nombre, Apellido, Email</span>
+                </div>
+
+                <RadzenTextArea @bind-Value="Input"
+                                class="codebox"
+                                Style="height:360px; width:100%;"
+                                Placeholder="Nombre&#10;Apellido&#10;Email" />
+            </div>
+
+            <div class="col">
+                <div class="col-header">
+                    <span class="col-title">Resultado</span>
+                </div>
+
+                <RadzenTextArea Value="@Output"
+                                ReadOnly="true"
+                                class="codebox"
+                                Style="height:360px; width:100%;" />
+            </div>
+        </div>
+
+        <div class="statusbar">
+            <span class="@StatusCss">@Status</span>
+        </div>
+    }
+</RadzenCard>
+
+@code {
+    private string? Input;
+    private string? Output;
+    private bool Pretty = true;
+    private bool IsBusy;
+
+    private string Status = "Listo.";
+    private string StatusCss = "status-ok";
+
+    private void Clear()
+    {
+        Input = null;
+        Output = null;
+        SetStatus("Campos limpiados.", ok: true);
+    }
+
+    private async Task Generate()
+    {
+        IsBusy = true;
+        try
+        {
+            Output = null;
+            SetStatus("Procesando…", ok: true);
+
+            var req = new GenerateStringFieldsJsonRequest(Input ?? string.Empty, Pretty);
+            var resp = await Task.Run(() => Orquestador.GenerarJson(req));
+
+            if (!resp.Success)
+            {
+                SetStatus(resp.Error ?? "Ocurrió un error.", ok: false);
+                return;
+            }
+
+            Output = resp.Json;
+            SetStatus("Listo.", ok: true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task Copy()
+    {
+        if (string.IsNullOrWhiteSpace(Output)) return;
+        await Clipboard.CopyTextAsync(Output);
+        SetStatus("JSON copiado al portapapeles.", ok: true);
+    }
+
+    private void SetStatus(string message, bool ok)
+    {
+        Status = message;
+        StatusCss = ok ? "status-ok" : "status-err";
+    }
+}

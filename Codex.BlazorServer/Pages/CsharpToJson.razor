@@ -1,0 +1,191 @@
+﻿@page "/csharp-a-json"
+@using CPM.Codex.BlazorServer.Servicios
+@using CPM.Codex.Dominio.Features.CsharpToJson
+@using CPM.Codex.Dominio.Modelos.Sealed
+@using Microsoft.AspNetCore.Components.Forms
+@using CPM.Codex.Aplicacion.ServiciosOrquestacion
+@using Radzen
+@using Radzen.Blazor
+@inject IOrquestadorCshrpJson Orquestador
+@inject IClipboardService Clipboard
+
+<RadzenCard class="panel">
+    <div class="panel-header">
+        <div>
+            <div class="panel-title">C# → JSON</div>
+            <div class="panel-subtitle">Genera un JSON de ejemplo a partir de clases públicas.</div>
+        </div>
+        <div class="panel-actions">
+            <label class="file-btn">
+                <InputFile OnChange="OnFileSelected" accept=".cs" />
+                Importar .cs
+            </label>
+
+            <RadzenButton Text="Limpiar"
+                          ButtonStyle="ButtonStyle.Light"
+                          Click="Clear"
+                          class="btn-min" />
+        </div>
+    </div>
+
+    <div class="panel-toolbar">
+        <div class="toolbar-item">
+            <span class="lbl">Clase raíz</span>
+            <RadzenTextBox @bind-Value="RootClassName" Style="width:260px" />
+        </div>
+
+        <div class="toolbar-item">
+            <RadzenCheckBox @bind-Value="Pretty" TValue="bool" />
+            <span class="lbl-inline">JSON con sangría</span>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <div class="toolbar-item file-info">
+            @if (!string.IsNullOrWhiteSpace(SelectedFileName))
+            {
+                <span class="muted">Archivo:</span> <span>@SelectedFileName</span>
+            }
+        </div>
+    </div>
+
+    @if (IsBusy)
+{
+    <Loading />
+}
+else{
+        <div class="grid-2">
+            <div class="col">
+                <div class="col-header">
+                    <span class="col-title">Código C#</span>
+                    <span class="col-hint">Pega o importa el archivo</span>
+                </div>
+
+                <RadzenTextArea @bind-Value="CsharpInput"
+                                class="codebox"
+                                Style="height:360px; width:100%;"
+                                Placeholder="public class Persona { public string Nombre { get; set; } }" />
+            </div>
+
+            <div class="col">
+                <div class="col-header">
+                    <span class="col-title">JSON generado</span>
+
+                    <div class="col-actions">
+                        <RadzenButton Text="Copiar"
+                                      Disabled="@string.IsNullOrWhiteSpace(JsonOutput)"
+                                      Click="CopyJson"
+                                      class="btn-accent"
+                                      Icon="content_copy" />
+
+                        <RadzenButton Text="Generar"
+                                      Click="Generate"
+                                      class="btn-accent"
+                                      Icon="play_arrow" />
+                    </div>
+                </div>
+
+                <RadzenTextArea Value="@JsonOutput"
+                                ReadOnly="true"
+                                class="codebox"
+                                Style="height:360px; width:100%;" />
+            </div>
+        </div>
+
+        <div class="statusbar">
+            <span class="@StatusCss">@Status</span>
+        </div>
+   }
+</RadzenCard>
+
+@code {
+    private string? RootClassName = "NombreEntidad";
+    private bool Pretty = true;
+
+    private string? CsharpInput;
+    private string? JsonOutput;
+
+    private bool IsBusy;
+    private string? SelectedFileName;
+
+    private string Status = "Listo.";
+    private string StatusCss = "status-ok";
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            SelectedFileName = file.Name;
+
+            using var stream = file.OpenReadStream(maxAllowedSize: 2 * 1024 * 1024);
+            using var reader = new StreamReader(stream);
+            CsharpInput = await reader.ReadToEndAsync();
+
+            SetStatus("Código C# cargado desde archivo.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error al leer archivo: {ex.Message}", ok: false);
+        }
+    }
+
+    private void Clear()
+    {
+        CsharpInput = null;
+        JsonOutput = null;
+        SelectedFileName = null;
+        SetStatus("Campos limpiados.", ok: true);
+    }
+
+private async Task Generate()
+{
+    IsBusy = true;
+    try
+    {
+        JsonOutput = null;
+        SetStatus("Procesando…", ok: true);
+
+        var request = new GenerateSampleJsonRequest(
+            CsharpCode: CsharpInput ?? string.Empty,
+            RootClassName: RootClassName,
+            Pretty: Pretty
+        );
+
+        var resp = await Task.Run(() =>
+            Orquestador.GenerarJsonEjemplo(request));
+
+        if (!resp.Success)
+        {
+            SetStatus(resp.Error ?? "Ocurrió un error.", ok: false);
+            return;
+        }
+
+        JsonOutput = resp.Json;
+        SetStatus("Listo.", ok: true);
+    }
+    catch (Exception ex)
+    {
+        SetStatus($"Error: {ex.Message}", ok: false);
+    }
+    finally
+    {
+        IsBusy = false;
+    }
+}
+
+
+    private async Task CopyJson()
+    {
+        if (string.IsNullOrWhiteSpace(JsonOutput)) return;
+
+        await Clipboard.CopyTextAsync(JsonOutput);
+        SetStatus("JSON copiado al portapapeles.", ok: true);
+    }
+
+    private void SetStatus(string message, bool ok)
+    {
+        Status = message;
+        StatusCss = ok ? "status-ok" : "status-err";
+    }
+}

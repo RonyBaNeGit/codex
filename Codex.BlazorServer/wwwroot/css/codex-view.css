@@ -1,0 +1,162 @@
+﻿/* =========================================================
+   ESTILOS DE LA VISTA (C# → JSON) - NO afecta layout
+   Requiere variables --cx- definidas en tu codex-theme.css
+   ========================================================= */
+
+.panel {
+    background: var(--cx-surface) !important;
+    border: 1px solid var(--cx-border);
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.25);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 12px 6px 12px;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cx-text);
+}
+
+.panel-subtitle {
+    font-size: 12px;
+    color: var(--cx-muted);
+    margin-top: 2px;
+}
+
+.panel-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.panel-toolbar {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 12px 12px 12px;
+    border-top: 1px solid var(--cx-border);
+    border-bottom: 1px solid var(--cx-border);
+}
+
+.toolbar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-spacer {
+    flex: 1;
+}
+
+.lbl, .lbl-inline {
+    color: var(--cx-muted);
+    font-size: 12px;
+}
+
+.file-info {
+    color: var(--cx-muted);
+}
+
+/* Grid */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px;
+}
+
+.col {
+    border: 1px solid var(--cx-border);
+    border-radius: 12px;
+    padding: 10px;
+    background: rgba(15,20,25,.35);
+}
+
+.col-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.col-title {
+    font-weight: 600;
+    color: var(--cx-text);
+}
+
+.col-hint {
+    color: var(--cx-muted);
+    font-size: 12px;
+}
+
+.col-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Code areas (RadzenTextArea renderiza textarea) */
+.codebox,
+.codebox textarea {
+    background: var(--cx-bg) !important;
+    color: var(--cx-text) !important;
+    border: 1px solid var(--cx-border) !important;
+    border-radius: 10px !important;
+    font-family: Consolas, "Courier New", monospace !important;
+    font-size: 13px !important;
+}
+
+/* Status */
+.statusbar {
+    padding: 0 12px 12px 12px;
+    color: var(--cx-muted);
+}
+
+.status-ok {
+    color: var(--cx-muted);
+}
+
+.status-err {
+    color: #ffb4b4;
+}
+
+/* File button */
+.file-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--cx-border);
+    color: var(--cx-text);
+    background: rgba(15,20,25,.35);
+    cursor: pointer;
+    user-select: none;
+}
+
+    .file-btn input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+/* Botón acento (verde) */
+.btn-accent {
+    background: var(--cx-accent) !important;
+    border-color: var(--cx-accent) !important;
+    color: #0b1410 !important;
+}
+
+    .btn-accent:hover {
+        background: var(--cx-accent2) !important;
+        border-color: var(--cx-accent2) !important;
+    }

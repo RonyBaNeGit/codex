@@ -1,0 +1,76 @@
+@using Microsoft.AspNetCore.Components.Web
+@using Radzen.Blazor
+@namespace CPM.Codex.BlazorServer.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Codex</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="~/" />
+
+    <!-- 1) CSS del template/base -->
+    <link href="_content/CPM.BlazorUI/css/bootstrap/bootstrap.min.css" rel="stylesheet" />
+    <link href="_content/CPM.BlazorUI/css/app.min.css" rel="stylesheet" />
+
+    <!-- 2) CSS base de Radzen -->
+    <link rel="stylesheet" href="_content/Radzen.Blazor/css/default-base.css" />
+
+    <!-- 3) Tus CSS SIEMPRE al final (para que ganen por cascada) -->
+    <link href="css/codex-theme.css" rel="stylesheet" />
+    <link href="css/codex-view.css" rel="stylesheet" />
+    <link rel="stylesheet" href="CPM.Codex.BlazorServer.styles.css" />
+
+
+    <style>
+        :root {
+            font-size: var(--rz-root-font-size);
+        }
+
+        body {
+            font-family: var(--rz-text-font-family);
+            color: var(--rz-text-color);
+            font-size: var(--rz-body-font-size);
+            line-height: var(--rz-body-line-height);
+            background-color: var(--rz-body-background-color);
+        }
+
+        /* Fallbacks por si algo pisa tus variables */
+        html, body {
+            background: var(--bg, #0F1419);
+            color: var(--text, #E6E6E6);
+        }
+    </style>
+
+    <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
+    <component type="typeof(RadzenTheme)" render-mode="ServerPrerendered" param-Theme="@("software")" />
+</head>
+
+<body>
+    @RenderBody()
+
+    <div id="blazor-error-ui">
+        <div>
+            <img src="images/error.png" />
+            <h1>500</h1>
+            <h3>Error interno del servidor</h3>
+            <div style="display:flex; gap:10px; justify-content:center; align-items:center">
+                Lo sentimos, se ha producido un error, favor de intentar más tarde.
+            </div>
+            <a href="" class="reload">Recargar página</a>
+        </div>
+    </div>
+
+    <script src="_content/CPM.BlazorUI/js/proteccion.min.js"></script>
+    <script src="_content/CPM.BlazorUI/js/loadScript.min.js"></script>
+    <script src="_content/CPM.BlazorUI/js/utilerias.min.js"></script>
+    <script src="_content/CPM.BlazorUI/js/inactivity.min.js"></script>
+    <script src="_content/CPM.BlazorUI/js/sessionHandler.min.js"></script>
+
+    <script src="_content/Radzen.Blazor/Radzen.Blazor.js?v=@(typeof(Radzen.Colors).Assembly.GetName().Version)"></script>
+    <script src="_framework/blazor.server.js"></script>
+    <persist-component-state />
+</body>
+</html>

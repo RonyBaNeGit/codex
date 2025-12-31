@@ -1,0 +1,120 @@
+﻿@page "/configuracion"
+
+@using Radzen
+@using Radzen.Blazor
+@using CPM.Codex.Aplicacion.Contratos
+@using CPM.Codex.Dominio.Modelos.Sealed
+
+@inject IServicioUserSettingsStore UserSettingsStore
+
+<RadzenCard class="panel">
+    <div class="panel-header">
+        <div>
+            <div class="panel-title">Configuración</div>
+            <div class="panel-subtitle">Configura tu API Key para habilitar descripciones por IA.</div>
+        </div>
+
+        <div class="panel-actions">
+            <RadzenButton Text="Recargar"
+                          ButtonStyle="ButtonStyle.Light"
+                          Click="Reload"
+                          class="btn-min" />
+
+            <RadzenButton Text="Guardar"
+                          Click="Save"
+                          Disabled="@IsBusy"
+                          class="btn-accent"
+                          Icon="save" />
+        </div>
+    </div>
+
+    @if (IsBusy)
+    {
+        <Loading />
+    }
+    else
+    {
+        <div style="display:grid; gap:12px;">
+            <div>
+                <div class="col-header">
+                    <span class="col-title">Poe API Key</span>
+                    <span class="col-hint">Si está vacía, se usarán descripciones del glosario o literales.</span>
+                </div>
+
+                <RadzenTextBox @bind-Value="Settings.PoeApiKey"
+                               Style="width:100%;"
+                               Name="PoeApiKey"
+                               Placeholder="pk_..." />
+            </div>
+
+            <RadzenAlert Severity="Severity.Info" Style="margin-top:8px;">
+                <div>
+                    <strong>Nota:</strong> Sin login, la key se guarda asociada al navegador/sesión según tu store.
+                    Si deseas que sea por usuario “real”, necesitas algún identificador (login, token o fingerprint controlado).
+                </div>
+            </RadzenAlert>
+        </div>
+
+        <div class="statusbar">
+            <span class="@StatusCss">@Status</span>
+        </div>
+    }
+</RadzenCard>
+
+@code {
+    private bool IsBusy;
+    private string Status = "Listo.";
+    private string StatusCss = "status-ok";
+
+    private UserSettings Settings = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Reload();
+    }
+
+    private async Task Reload()
+    {
+        IsBusy = true;
+        try
+        {
+            Settings = await UserSettingsStore.LoadAsync() ?? new UserSettings();
+            SetStatus("Configuración cargada.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error al cargar configuración: {ex.Message}", ok: false);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task Save()
+    {
+        IsBusy = true;
+        try
+        {
+            Settings.PoeApiKey ??= string.Empty;
+            Settings.PoeApiKey = Settings.PoeApiKey.Trim();
+
+            await UserSettingsStore.SaveAsync(Settings);
+            SetStatus("Configuración guardada.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error al guardar: {ex.Message}", ok: false);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void SetStatus(string message, bool ok)
+    {
+        Status = message;
+        StatusCss = ok ? "status-ok" : "status-err";
+    }
+}

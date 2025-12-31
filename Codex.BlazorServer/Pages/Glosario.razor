@@ -1,0 +1,286 @@
+﻿@page "/glosario"
+
+@using Radzen
+@using Radzen.Blazor
+@using CPM.Codex.Aplicacion.Contratos
+
+@inject IServicioDescriptionGlossary Glossary
+
+<div class="codex-glossary">
+    <RadzenCard class="panel">
+    <div class="panel-header">
+        <div>
+            <div class="panel-title">Glosario</div>
+            <div class="panel-subtitle">Edita descripciones persistidas. La IA puede llenar valores, pero aquí los corriges.</div>
+        </div>
+
+        <div class="panel-actions">
+            <RadzenButton Text="Recargar"
+                          ButtonStyle="ButtonStyle.Light"
+                          Click="Reload"
+                          class="btn-min" />
+
+            <RadzenButton Text="Guardar todo"
+                          Click="SaveAll"
+                          Disabled="@IsBusy"
+                          class="btn-accent"
+                          Icon="save" />
+        </div>
+    </div>
+
+    @if (IsBusy)
+    {
+        <Loading />
+    }
+    else
+    {
+        <RadzenTabs>
+            <Tabs>
+                <RadzenTabsItem Text="Clases">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0;">
+                        <div class="muted">Describe el propósito de cada clase.</div>
+
+                        <RadzenButton Text="Agregar"
+                                      Icon="add"
+                                      Click="AddClassRow"
+                                      class="btn-min" />
+                    </div>
+
+                    <RadzenDataGrid @ref="ClassGrid"
+                                    Data="@ClassEntries"
+                                    TItem="GlossaryEntry"
+                                    AllowPaging="true"
+                                    PageSize="10"
+                                    AllowSorting="true"
+                                    EditMode="DataGridEditMode.Single"
+                                    RowUpdate="@OnClassRowUpdate"
+                                        class="codex-dark-grid">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="GlossaryEntry" Property="Key" Title="Clase" Width="240px">
+                                <EditTemplate Context="item">
+                                    <RadzenTextBox @bind-Value="item.Key" Style="width:100%" />
+                                </EditTemplate>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="GlossaryEntry" Property="Value" Title="Descripción">
+                                <EditTemplate Context="item">
+                                    <RadzenTextArea @bind-Value="item.Value" Style="width:100%; height:80px;" />
+                                </EditTemplate>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="GlossaryEntry" Title="Acciones" Width="170px" TextAlign="TextAlign.Right">
+                                <Template Context="item">
+                                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                  Click="@(() => EditClassRow(item))" Style="margin-right:6px" />
+                                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                                  Click="@(() => RemoveClassRow(item))" />
+                                </Template>
+                                <EditTemplate Context="item">
+                                    <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
+                                                  Click="@(() => SaveClassRow(item))" Style="margin-right:6px" />
+                                    <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                  Click="@(() => CancelClassEdit(item))" />
+                                </EditTemplate>
+                            </RadzenDataGridColumn>
+                        </Columns>
+                    </RadzenDataGrid>
+                </RadzenTabsItem>
+
+                <RadzenTabsItem Text="Propiedades (genéricas)">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0;">
+                        <div class="muted">Describe nombres de propiedad comunes (aplican a cualquier clase).</div>
+
+                        <RadzenButton Text="Agregar"
+                                      Icon="add"
+                                      Click="AddGenericPropRow"
+                                      class="btn-min" />
+                    </div>
+
+                    <RadzenDataGrid @ref="GenericGrid"
+                                    Data="@GenericPropertyEntries"
+                                    TItem="GlossaryEntry"
+                                    AllowPaging="true"
+                                    PageSize="10"
+                                    AllowSorting="true"
+                                    EditMode="DataGridEditMode.Single"
+                                    RowUpdate="@OnGenericRowUpdate"
+                                        class="codex-dark-grid">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="GlossaryEntry" Property="Key" Title="Propiedad" Width="240px">
+                                <EditTemplate Context="item">
+                                    <RadzenTextBox @bind-Value="item.Key" Style="width:100%" />
+                                </EditTemplate>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="GlossaryEntry" Property="Value" Title="Descripción">
+                                <EditTemplate Context="item">
+                                    <RadzenTextArea @bind-Value="item.Value" Style="width:100%; height:80px;" />
+                                </EditTemplate>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="GlossaryEntry" Title="Acciones" Width="170px" TextAlign="TextAlign.Right">
+                                <Template Context="item">
+                                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                  Click="@(() => EditGenericRow(item))" Style="margin-right:6px" />
+                                    <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                                  Click="@(() => RemoveGenericRow(item))" />
+                                </Template>
+                                <EditTemplate Context="item">
+                                    <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
+                                                  Click="@(() => SaveGenericRow(item))" Style="margin-right:6px" />
+                                    <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                  Click="@(() => CancelGenericEdit(item))" />
+                                </EditTemplate>
+                            </RadzenDataGridColumn>
+                        </Columns>
+                    </RadzenDataGrid>
+                </RadzenTabsItem>
+            </Tabs>
+        </RadzenTabs>
+
+        <div class="statusbar">
+            <span class="@StatusCss">@Status</span>
+        </div>
+    }
+</RadzenCard>
+
+</div>
+
+@code {
+    private bool IsBusy;
+
+    private string Status = "Listo.";
+    private string StatusCss = "status-ok";
+
+    private RadzenDataGrid<GlossaryEntry>? ClassGrid;
+    private RadzenDataGrid<GlossaryEntry>? GenericGrid;
+
+    private List<GlossaryEntry> ClassEntries = new();
+    private List<GlossaryEntry> GenericPropertyEntries = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Reload();
+    }
+
+    private async Task Reload()
+    {
+        IsBusy = true;
+        try
+        {
+            var classes = await Glossary.GetClassEntriesAsync();
+            ClassEntries = classes
+                .Select(x => new GlossaryEntry { Key = x.Key, Value = x.Value })
+                .OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var props = await Glossary.GetGenericPropertyEntriesAsync();
+            GenericPropertyEntries = props
+                .Select(x => new GlossaryEntry { Key = x.Key, Value = x.Value })
+                .OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            SetStatus("Glosario cargado.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error al cargar glosario: {ex.Message}", ok: false);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task SaveAll()
+    {
+        IsBusy = true;
+        try
+        {
+            // Normaliza y filtra vacíos
+            var classTuples = ClassEntries
+                .Select(x => (ClassName: (x.Key ?? "").Trim(), Description: (x.Value ?? "").Trim()))
+                .Where(x => !string.IsNullOrWhiteSpace(x.ClassName) && !string.IsNullOrWhiteSpace(x.Description))
+                .ToList();
+
+            var genericTuples = GenericPropertyEntries
+                .Select(x => (PropertyName: (x.Key ?? "").Trim(), Description: (x.Value ?? "").Trim()))
+                .Where(x => !string.IsNullOrWhiteSpace(x.PropertyName) && !string.IsNullOrWhiteSpace(x.Description))
+                .ToList();
+
+            await Glossary.ReplaceClassEntriesAsync(classTuples);
+            await Glossary.ReplaceGenericPropertyEntriesAsync(genericTuples);
+
+            SetStatus("Glosario guardado.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error al guardar: {ex.Message}", ok: false);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // ----- Clases (grid) -----
+
+    private void AddClassRow()
+    {
+        ClassEntries.Insert(0, new GlossaryEntry());
+        ClassGrid?.EditRow(ClassEntries[0]);
+    }
+
+    private void EditClassRow(GlossaryEntry item) => ClassGrid?.EditRow(item);
+    private void CancelClassEdit(GlossaryEntry item) => ClassGrid?.CancelEditRow(item);
+    private async Task SaveClassRow(GlossaryEntry item) => await ClassGrid!.UpdateRow(item);
+
+    private void RemoveClassRow(GlossaryEntry item)
+    {
+        ClassGrid?.CancelEditRow(item);
+        ClassEntries.Remove(item);
+    }
+
+    private void OnClassRowUpdate(GlossaryEntry item)
+    {
+        item.Key = (item.Key ?? string.Empty).Trim();
+        item.Value = (item.Value ?? string.Empty).Trim();
+    }
+
+    // ----- Genéricas (grid) -----
+
+    private void AddGenericPropRow()
+    {
+        GenericPropertyEntries.Insert(0, new GlossaryEntry());
+        GenericGrid?.EditRow(GenericPropertyEntries[0]);
+    }
+
+    private void EditGenericRow(GlossaryEntry item) => GenericGrid?.EditRow(item);
+    private void CancelGenericEdit(GlossaryEntry item) => GenericGrid?.CancelEditRow(item);
+    private async Task SaveGenericRow(GlossaryEntry item) => await GenericGrid!.UpdateRow(item);
+
+    private void RemoveGenericRow(GlossaryEntry item)
+    {
+        GenericGrid?.CancelEditRow(item);
+        GenericPropertyEntries.Remove(item);
+    }
+
+
+    private void OnGenericRowUpdate(GlossaryEntry item)
+    {
+        item.Key = (item.Key ?? string.Empty).Trim();
+        item.Value = (item.Value ?? string.Empty).Trim();
+    }
+
+    private void SetStatus(string message, bool ok)
+    {
+        Status = message;
+        StatusCss = ok ? "status-ok" : "status-err";
+    }
+
+    public sealed class GlossaryEntry
+    {
+        public string? Key { get; set; }
+        public string? Value { get; set; }
+    }
+}

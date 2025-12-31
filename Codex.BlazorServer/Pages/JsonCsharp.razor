@@ -1,0 +1,224 @@
+﻿@page "/json-a-csharp"
+@using CPM.Codex.Aplicacion.ServiciosOrquestacion
+@using CPM.Codex.Dominio.Modelos.Features.JsonToCsharp
+@using Microsoft.AspNetCore.Components.Forms
+@using Radzen
+@using Radzen.Blazor
+@using CPM.Codex.Dominio.Modelos
+@inject IOrquestadorJsonCsharp Orquestador
+@inject CPM.Codex.BlazorServer.Servicios.IClipboardService Clipboard
+
+<RadzenCard class="panel">
+    <div class="panel-header">
+        <div>
+            <div class="panel-title">JSON → C#</div>
+            <div class="panel-subtitle">Genera clase(s) a partir de un JSON de ejemplo.</div>
+        </div>
+        <div class="panel-actions">
+            <label class="file-btn">
+                <InputFile OnChange="OnFileSelected" accept=".json" />
+                Importar .json
+            </label>
+
+            <RadzenButton Text="Limpiar"
+                          ButtonStyle="ButtonStyle.Light"
+                          Click="Clear"
+                          class="btn-min" />
+        </div>
+    </div>
+
+    <div class="panel-toolbar">
+        <div class="toolbar-item">
+            <span class="lbl">Namespace</span>
+            <RadzenTextBox @bind-Value="Namespace" Style="width:280px" />
+        </div>
+
+        <div class="toolbar-item">
+            <span class="lbl">Clase raíz</span>
+            <RadzenTextBox @bind-Value="ClassName" Style="width:220px" />
+        </div>
+
+        <div class="toolbar-item">
+            <span class="lbl">Autor</span>
+            <RadzenTextBox @bind-Value="AuthorName" Style="width:210px" />
+        </div>
+
+        <div class="toolbar-item">
+            <span class="lbl">ID</span>
+            <RadzenTextBox @bind-Value="AuthorId" Style="width:140px" />
+        </div>
+
+        <div class="toolbar-item">
+            <RadzenCheckBox @bind-Value="UseAi" TValue="bool" />
+            <span class="lbl-inline">Usar IA</span>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        @if (!string.IsNullOrWhiteSpace(SelectedFileName))
+        {
+            <div class="toolbar-item file-info">
+                <span class="muted">Archivo:</span> <span>@SelectedFileName</span>
+            </div>
+        }
+    </div>
+
+    @if (IsBusy)
+    {
+        <Loading />
+    }
+    else
+    {
+        <div class="grid-2">
+            <div class="col">
+                <div class="col-header">
+                    <span class="col-title">JSON de entrada</span>
+                    <span class="col-hint">Pega o importa el archivo</span>
+                </div>
+
+                <RadzenTextArea @bind-Value="JsonInput"
+                                class="codebox"
+                                Style="height:360px; width:100%;"
+                                Placeholder="{ &quot;nombre&quot;: &quot;Juan&quot; }" />
+            </div>
+
+            <div class="col">
+                <div class="col-header">
+                    <span class="col-title">Código generado</span>
+
+                    <div class="col-actions">
+                        <RadzenButton Text="Copiar"
+                                      Disabled="@string.IsNullOrWhiteSpace(OutputCode)"
+                                      Click="Copy"
+                                      class="btn-accent"
+                                      Icon="content_copy" />
+
+                        <RadzenButton Text="Generar"
+                                      Click="Generate"
+                                      class="btn-accent"
+                                      Icon="play_arrow" />
+                    </div>
+                </div>
+
+                <RadzenTextArea Value="@OutputCode"
+                                ReadOnly="true"
+                                class="codebox"
+                                Style="height:360px; width:100%;" />
+            </div>
+        </div>
+
+        <div class="statusbar">
+            <span class="@StatusCss">@Status</span>
+        </div>
+    }
+</RadzenCard>
+
+@code {
+    private string Namespace = "CPM.X.X";
+    private string ClassName = "Prueba";
+    private string AuthorName = "NombreUsuario";
+    private string AuthorId = "IDCPM";
+    private bool UseAi = true;
+
+    private string? JsonInput;
+    private string? OutputCode;
+
+    private bool IsBusy;
+    private string? SelectedFileName;
+
+    private string Status = "Listo.";
+    private string StatusCss = "status-ok";
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            SelectedFileName = file.Name;
+
+            using var stream = file.OpenReadStream(maxAllowedSize: 2 * 1024 * 1024);
+            using var reader = new StreamReader(stream);
+            JsonInput = await reader.ReadToEndAsync();
+
+            SetStatus("JSON cargado desde archivo.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error al leer archivo: {ex.Message}", ok: false);
+        }
+    }
+
+    private void Clear()
+    {
+        JsonInput = null;
+        OutputCode = null;
+        SelectedFileName = null;
+        SetStatus("Campos limpiados.", ok: true);
+    }
+
+    private async Task Generate()
+    {
+        IsBusy = true;
+        try
+        {
+            OutputCode = null;
+
+            if (string.IsNullOrWhiteSpace(Namespace) ||
+                string.IsNullOrWhiteSpace(ClassName) ||
+                string.IsNullOrWhiteSpace(AuthorName) ||
+                string.IsNullOrWhiteSpace(AuthorId))
+            {
+                SetStatus("Namespace, Clase raíz, Autor e ID son obligatorios.", ok: false);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(JsonInput))
+            {
+                SetStatus("Proporciona un JSON de entrada.", ok: false);
+                return;
+            }
+
+            SetStatus("Procesando…", ok: true);
+
+            var request = new GenerarClasesDesdeJsonRequest(
+           Json: JsonInput!,
+           Namespace: Namespace.Trim(),
+           ClassName: ClassName.Trim(),
+           AuthorName: AuthorName.Trim(),
+           AuthorId : AuthorId.Trim(),
+           UseAiDescriptions: UseAi);
+
+            var resp = await Orquestador.GenerarClasesAsync(request);
+
+            if (!resp.Success)
+            {
+                SetStatus(resp.Error ?? "Ocurrió un error.", ok: false);
+                return;
+            }
+
+            OutputCode = resp.Code;
+            SetStatus("Listo.", ok: true);
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error: {ex.Message}", ok: false);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task Copy()
+    {
+        if (string.IsNullOrWhiteSpace(OutputCode)) return;
+        await Clipboard.CopyTextAsync(OutputCode);
+        SetStatus("Código copiado al portapapeles.", ok: true);
+    }
+
+    private void SetStatus(string message, bool ok)
+    {
+        Status = message;
+        StatusCss = ok ? "status-ok" : "status-err";
+    }
+}

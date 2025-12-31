@@ -1,0 +1,29 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager navigationManager;
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(CodexLayout)">
+                <NotAuthorized>
+                    @{
+                        if (context.User.Identity?.IsAuthenticated != true)
+                        {
+                            navigationManager.NavigateTo("autenticacion/login");
+                        }
+                        else
+                        {
+                            <NoAutorizado />
+                        }
+                    }
+                </NotAuthorized>
+            </AuthorizeRouteView>
+        </Found>
+        <NotFound>
+            <PageTitle>404 No encontrado</PageTitle>
+            <LayoutView Layout="@typeof(NotFoundLayout)">
+                <NotFound/>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

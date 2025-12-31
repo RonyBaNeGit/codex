@@ -1,0 +1,52 @@
+﻿@inherits LayoutComponentBase
+@using Radzen.Blazor
+
+<div class="codex-shell @(sidebarOpen ? "codex-sidebar-open" : "codex-sidebar-closed")">
+
+    <!-- Sidebar -->
+    <aside class="codex-sidebar">
+        <RadzenPanelMenu class="codex-menu">
+            <RadzenPanelMenuItem Text="Inicio" Icon="home" Path="/" />
+            <RadzenPanelMenuItem Text="C# → JSON" Icon="code" Path="/csharp-a-json" />
+            <RadzenPanelMenuItem Text="JSON → C#" Icon="swap_horiz" Path="/json-a-csharp" />
+            <RadzenPanelMenuItem Text="SQL → C#" Icon="storage" Path="/sql-a-csharp" />
+            <RadzenPanelMenuItem Text="SP CRUD" Icon="build" Path="/sp-crud" />
+            <RadzenPanelMenuItem Text="POE" Icon="smart_toy" Path="/poe" />
+            <RadzenPanelMenuItem Text="Configuración" Icon="settings" Path="/configuracion" />
+            <RadzenPanelMenuItem Text="JSON String Fields" Icon="list" Path="/json-string-fields" />
+            <RadzenPanelMenuItem Text="Glosario" Icon="list" Path="/glosario" />
+        </RadzenPanelMenu>
+    </aside>
+
+    <!-- Main -->
+    <div class="codex-main">
+        <header class="codex-topbar">
+            <div class="codex-topbar-left">
+                <RadzenButton Icon="menu"
+                              ButtonStyle="ButtonStyle.Light"
+                              Variant="Variant.Text"
+                              Size="ButtonSize.Small"
+                              Click="@ToggleSidebar"
+                              class="codex-icon-btn" />
+
+                <!-- Título fijo (ya no vive en el sidebar) -->
+                <div class="codex-brand">
+                    <span class="codex-brand-dot"></span>
+                    <span class="codex-brand-text">Codex</span>
+                </div>
+
+                <span class="codex-topbar-title">Herramientas de desarrollo</span>
+            </div>
+        </header>
+
+        <main class="codex-content">
+            @Body
+        </main>
+    </div>
+
+</div>
+
+@code {
+    private bool sidebarOpen = true;
+    private void ToggleSidebar() => sidebarOpen = !sidebarOpen;
+}

@@ -1,0 +1,129 @@
+﻿:root {
+    --cx-bg: #0F1419;
+    --cx-surface: #1A1F24;
+    --cx-sidebar: #141A1F;
+    --cx-border: #2A3036;
+    --cx-text: #E6E6E6;
+    --cx-muted: #A1A7AE;
+    --cx-accent: #2ECC71;
+    --cx-accent2: #27AE60;
+    --cx-sidebar-w: 280px; /* abierto */
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--cx-bg);
+    color: var(--cx-text);
+}
+
+/* Evita espacios heredados */
+body, main, .content, .rz-body, .rz-layout, .rz-content {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* ============== SHELL (push real, no overlay) ============== */
+.codex-shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--cx-bg);
+}
+
+/* Sidebar dentro del flujo (empuja contenido) */
+.codex-sidebar {
+    width: var(--cx-sidebar-w);
+    background: var(--cx-sidebar);
+    border-right: 1px solid var(--cx-border);
+    overflow: hidden;
+    transition: width .18s ease;
+    flex: 0 0 auto;
+}
+
+/* Cerrado real: ancho 0 y sin borde */
+.codex-shell.codex-sidebar-closed .codex-sidebar {
+    width: 0;
+    border-right: 0;
+}
+
+    /* Oculta el contenido del sidebar cuando está cerrado */
+    .codex-shell.codex-sidebar-closed .codex-sidebar * {
+        display: none !important;
+    }
+
+/* Main ocupa el resto */
+.codex-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Topbar fijo “de la app” pero dentro del flujo */
+.codex-topbar {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--cx-border);
+    background: rgba(26,31,36,.75);
+    backdrop-filter: blur(8px);
+}
+
+/* No permitir que estilos del template lo conviertan en fixed/100vw */
+.codex-topbar {
+    position: relative !important;
+    width: auto !important;
+    left: auto !important;
+    right: auto !important;
+}
+
+.codex-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.codex-topbar-title {
+    color: var(--cx-muted);
+}
+
+/* Brand fijo en topbar */
+.codex-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.codex-brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cx-accent);
+}
+
+.codex-brand-text {
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+.codex-content {
+    padding: 16px;
+}
+
+/* Botón icono */
+.codex-icon-btn {
+    color: var(--cx-text) !important;
+}
+
+/* Menú */
+.codex-menu {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+/* Si Radzen le mete padding raro al panel menu */
+.codex-sidebar .rz-panel-menu {
+    border: 0 !important;
+    background: transparent !important;
+}

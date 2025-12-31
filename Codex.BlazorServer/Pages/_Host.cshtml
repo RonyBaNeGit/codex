@@ -1,0 +1,15 @@
+@page "/"
+@namespace CPM.Codex.BlazorServer.Pages
+@using CPM.Extensiones.Configuracion.Core.Configuracion
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject Radzen.ThemeService ThemeService
+@inject AplicacionBase Configuracion;
+@{
+    Layout = "_Layout";
+    string? theme = HttpContext.Request.Cookies[Configuracion.NombreAplicacion];
+    if (!string.IsNullOrEmpty(theme))
+    {
+        ThemeService.SetTheme(theme, true);
+    }
+}
+<component type="typeof(App)" render-mode="Server" />

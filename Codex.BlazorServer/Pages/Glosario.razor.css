@@ -1,0 +1,261 @@
+﻿/* ===== Contenedor ===== */
+.codex-glossary {
+    padding: 16px;
+    color: #e6edf3;
+}
+
+    /* ===== Card / Panel ===== */
+    .codex-glossary ::deep .rz-card.panel {
+        background: #0f1419 !important;
+        border: 1px solid #223041 !important;
+        color: #e6edf3 !important;
+        box-shadow: none !important;
+    }
+
+    .codex-glossary .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 8px 14px 8px;
+    }
+
+    .codex-glossary .panel-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #e6edf3;
+    }
+
+    .codex-glossary .panel-subtitle {
+        color: #b8c4cf;
+    }
+
+    .codex-glossary .muted {
+        color: #b8c4cf;
+    }
+
+    /* ===== Tabs ===== */
+    .codex-glossary ::deep .rz-tabs {
+        background: transparent !important;
+    }
+
+    .codex-glossary ::deep .rz-tabs-nav {
+        background: transparent !important;
+        border-bottom: 1px solid #223041 !important;
+    }
+
+        .codex-glossary ::deep .rz-tabs-nav li {
+            background: #111a23 !important;
+            border: 1px solid #223041 !important;
+            border-bottom: none !important;
+            margin-right: 6px;
+        }
+
+            .codex-glossary ::deep .rz-tabs-nav li a {
+                color: #b8c4cf !important;
+            }
+
+            .codex-glossary ::deep .rz-tabs-nav li.rz-state-active,
+            .codex-glossary ::deep .rz-tabs-nav li.rz-tabview-selected {
+                background: #16202b !important;
+            }
+
+                .codex-glossary ::deep .rz-tabs-nav li.rz-state-active a,
+                .codex-glossary ::deep .rz-tabs-nav li.rz-tabview-selected a {
+                    color: #ffffff !important;
+                }
+
+    /* ===== DataGrid (hook estable: .codex-dark-grid) ===== */
+    .codex-glossary ::deep .codex-dark-grid {
+        background: #0f1419 !important;
+        color: #e6edf3 !important;
+        border: 1px solid #223041 !important;
+    }
+
+        /* Contenedor interno del grid */
+        .codex-glossary ::deep .codex-dark-grid .rz-grid-table,
+        .codex-glossary ::deep .codex-dark-grid table {
+            background: #0f1419 !important;
+            color: #e6edf3 !important;
+            border-color: #223041 !important;
+        }
+
+        /* Header */
+        .codex-glossary ::deep .codex-dark-grid thead th {
+            background: #16202b !important;
+            color: #e6edf3 !important;
+            border-color: #223041 !important;
+        }
+
+        /* Celdas y filas: fuerza oscuro (esto elimina el blanco sí o sí) */
+        .codex-glossary ::deep .codex-dark-grid tbody tr,
+        .codex-glossary ::deep .codex-dark-grid tbody td {
+            background: #0f1419 !important;
+            color: #dbe6ef !important;
+            border-color: #223041 !important;
+        }
+
+            /* Alternating rows (Radzen a veces aplica clase) */
+            .codex-glossary ::deep .codex-dark-grid tbody tr:nth-child(even) td {
+                background: #101b25 !important;
+            }
+
+            /* Hover */
+            .codex-glossary ::deep .codex-dark-grid tbody tr:hover td {
+                background: #0b1117 !important;
+                color: #ffffff !important;
+            }
+
+        /* Estado seleccionado / resaltado */
+        .codex-glossary ::deep .codex-dark-grid .rz-state-highlight td,
+        .codex-glossary ::deep .codex-dark-grid tr.rz-state-highlight td {
+            background: #1a2633 !important;
+            color: #ffffff !important;
+        }
+
+        /* Texto de celdas (por si el theme mete color raro a spans) */
+        .codex-glossary ::deep .codex-dark-grid td,
+        .codex-glossary ::deep .codex-dark-grid td * {
+            color: inherit !important;
+        }
+
+        /* ===== Inputs en edición ===== */
+        .codex-glossary ::deep .codex-dark-grid .rz-inputtext,
+        .codex-glossary ::deep .codex-dark-grid .rz-textbox,
+        .codex-glossary ::deep .codex-dark-grid textarea,
+        .codex-glossary ::deep .codex-dark-grid .rz-textarea {
+            background: #0b1117 !important;
+            color: #e6edf3 !important;
+            border: 1px solid #223041 !important;
+        }
+
+            .codex-glossary ::deep .codex-dark-grid .rz-inputtext:focus,
+            .codex-glossary ::deep .codex-dark-grid .rz-textbox:focus,
+            .codex-glossary ::deep .codex-dark-grid textarea:focus,
+            .codex-glossary ::deep .codex-dark-grid .rz-textarea:focus {
+                outline: none !important;
+                border-color: #2f6fdb !important;
+                box-shadow: 0 0 0 2px rgba(47, 111, 219, .15) !important;
+            }
+
+        /* ===== Paginación (si la usas) ===== */
+        .codex-glossary ::deep .codex-dark-grid .rz-paginator {
+            background: #0f1419 !important;
+            border-top: 1px solid #223041 !important;
+            color: #b8c4cf !important;
+        }
+
+            .codex-glossary ::deep .codex-dark-grid .rz-paginator a,
+            .codex-glossary ::deep .codex-dark-grid .rz-paginator button {
+                color: #b8c4cf !important;
+            }
+
+    /* ===== Status ===== */
+    .codex-glossary .status-ok {
+        color: #29d17d;
+    }
+
+    .codex-glossary .status-err {
+        color: #ff6b6b;
+    }
+
+    /* ===== FIX: Fondo blanco de Tabs/Panel ===== */
+
+    /* El RadzenCard (por si no está ganando) */
+    .codex-glossary ::deep .rz-card,
+    .codex-glossary ::deep .rz-card-content,
+    .codex-glossary ::deep .rz-card-body {
+        background: #0f1419 !important;
+        color: #e6edf3 !important;
+    }
+
+    /* Tabs: el "panel" donde vive el contenido (aquí suele venir el blanco) */
+    .codex-glossary ::deep .rz-tabs-panels,
+    .codex-glossary ::deep .rz-tabview-panels,
+    .codex-glossary ::deep .rz-tabs-panel,
+    .codex-glossary ::deep .rz-tabview-panel,
+    .codex-glossary ::deep .rz-tabs .rz-tabs-panels,
+    .codex-glossary ::deep .rz-tabs .rz-tabs-panel {
+        background: #0f1419 !important;
+        color: #e6edf3 !important;
+        border-color: #223041 !important;
+    }
+
+    /* Si Radzen envuelve con un "content" adicional */
+    .codex-glossary ::deep .rz-tabs-content,
+    .codex-glossary ::deep .rz-tabview-content,
+    .codex-glossary ::deep .rz-tabs .rz-tabs-content,
+    .codex-glossary ::deep .rz-tabview .rz-tabview-content {
+        background: #0f1419 !important;
+        color: #e6edf3 !important;
+    }
+
+    /* El panel específico del tab activo */
+    .codex-glossary ::deep .rz-tabview-panel,
+    .codex-glossary ::deep .rz-tabs-panel {
+        padding: 12px !important; /* opcional: para que no se vea “pegado” */
+    }
+
+        /* Texto suelto dentro del panel (por si queda en gris claro/blanco) */
+        .codex-glossary ::deep .rz-tabs-panel *,
+        .codex-glossary ::deep .rz-tabview-panel * {
+            color: inherit;
+        }
+
+    /* =========================================================
+   TABS (Clases / Propiedades) – MODO OSCURO COMPLETO
+   ========================================================= */
+
+    /* Contenedor del nav de tabs */
+    .codex-glossary ::deep .rz-tabs-nav,
+    .codex-glossary ::deep .rz-tabview-nav {
+        background: #0f1419 !important;
+        border-bottom: 1px solid #223041 !important;
+    }
+
+        /* Cada tab */
+        .codex-glossary ::deep .rz-tabs-nav li,
+        .codex-glossary ::deep .rz-tabview-nav li {
+            background: #121a22 !important;
+            color: #b7c2cc !important;
+            border: 1px solid #223041 !important;
+            border-bottom: none !important;
+            margin-right: 6px;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+        }
+
+            /* Texto del tab */
+            .codex-glossary ::deep .rz-tabs-nav li a,
+            .codex-glossary ::deep .rz-tabview-nav li a {
+                color: #b7c2cc !important;
+                background: transparent !important;
+            }
+
+            /* Tab activo */
+            .codex-glossary ::deep .rz-tabs-nav li.rz-state-active,
+            .codex-glossary ::deep .rz-tabview-nav li.rz-state-active,
+            .codex-glossary ::deep .rz-tabs-nav li.rz-tabview-selected,
+            .codex-glossary ::deep .rz-tabview-nav li.rz-tabview-selected {
+                background: #1a2633 !important;
+                color: #ffffff !important;
+                border-color: #2b3e55 !important;
+            }
+
+                /* Texto del tab activo */
+                .codex-glossary ::deep .rz-tabs-nav li.rz-state-active a,
+                .codex-glossary ::deep .rz-tabview-nav li.rz-state-active a {
+                    color: #ffffff !important;
+                }
+
+            /* Hover */
+            .codex-glossary ::deep .rz-tabs-nav li:hover,
+            .codex-glossary ::deep .rz-tabview-nav li:hover {
+                background: #16202b !important;
+            }
+
+        /* Quita cualquier blanco residual */
+        .codex-glossary ::deep .rz-tabs-nav *,
+        .codex-glossary ::deep .rz-tabview-nav * {
+            background-color: inherit !important;
+        }
